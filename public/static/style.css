@@ -793,7 +793,7 @@ main { padding-top: var(--header-h); position: relative; z-index: 1; }
 .t-section h2::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 52px; height: 2px; background: var(--pine); }
 .t-section p { color: var(--ink-2); line-height: 1.9; font-size: 0.97rem; }
 .t-hero-img { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--sh-md); margin-bottom: clamp(32px, 5vw, 48px); aspect-ratio: 21/9; }
-.t-hero-img img { width: 100%; height: 100%; object-fit: cover; }
+.t-hero-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
 /* ---- 진료 상세: 증상 자가체크 ---- */
 .t-check {
@@ -1114,6 +1114,26 @@ a.lock-ui:hover i { color: var(--brand); }
 .bf-body p { color: var(--ink-3); font-size: 0.93rem; }
 .bf-meta { display: flex; gap: 16px; margin: 18px 0 22px; font-size: 0.8rem; color: var(--ink-4); }
 .bf-go { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--pine); font-size: 0.92rem; }
+
+/* 칼럼 사진 카드 (2026-12-01 원장 요청 — 사진이 먼저 보이는 목록) */
+.col-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.col-card {
+  display: flex; flex-direction: column; min-width: 0; background: #fff;
+  border: 1px solid var(--line-3); border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--sh-sm); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.col-card:hover { transform: translateY(-4px); box-shadow: var(--sh-md); }
+.cc-img { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--pine-soft); }
+.cc-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease); }
+.col-card:hover .cc-img img { transform: scale(1.04); }
+.cc-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+.cc-meta { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--ink-4); }
+.cc-cat { font-weight: 700; color: var(--pine); }
+.col-card h3 { font-size: 1.06rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.cc-ex { font-size: 0.86rem; line-height: 1.6; color: var(--ink-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cc-by { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-3); font-size: 0.76rem; color: var(--ink-4); }
+@media (max-width: 1024px) { .col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .col-grid { grid-template-columns: 1fr; gap: 20px; } }
 
 .blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .blog-card {

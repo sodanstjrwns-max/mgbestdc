@@ -137,7 +137,7 @@ app.get('/', async (c) => {
             '@id': SITE_URL + '/#hero-video',
             name: `${CLINIC.name} 브랜딩 영상`,
             description: `${CLINIC.name} 진료 공간과 상담 모습을 담은 브랜딩 영상. ${CLINIC.directions}.`,
-            thumbnailUrl: SITE_URL + '/static/img/hero-lobby.webp',
+            thumbnailUrl: SITE_URL + '/static/img/p2612/hero-lobby.webp',
             contentUrl: SITE_URL + '/media/video/branding-hero.mp4',
             uploadDate: '2026-07-01',
             inLanguage: 'ko',
@@ -538,7 +538,7 @@ app.get('/facility', (c) =>
     Layout(
       {
         title: `시설 둘러보기 | ${CLINIC.name}`,
-        description: `프라임스캐너, 임플란트 카보 엔진, 에어플로우 등 마곡베스트치과의 디지털 장비와 진료 공간을 소개합니다.`,
+        description: `3D CT(바텍 Green X Plus), 프라임스캐너, 임플란트 카보 엔진, 에어플로우 등 마곡베스트치과의 장비와 진료 공간을 소개합니다.`,
         path: '/facility',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '시설 둘러보기', path: '/facility' }]),
@@ -1526,6 +1526,14 @@ app.post('/api/admin/upload', async (c) => {
     if (!ext) return c.json({ ok: false, error: '이미지 파일(JPG/PNG/WebP/GIF)만 업로드할 수 있습니다' }, 400)
     if (file.size > 8 * 1024 * 1024) return c.json({ ok: false, error: '8MB 이하 이미지만 업로드할 수 있습니다' }, 400)
     const now = new Date()
+    // 목록 카드용 축소본: 관리자 화면이 원본 업로드 직후 thumbOf=<원본 키> 로 webp 축소본을 다시 올린다 → thumb/<원본 키>.webp
+    const thumbOf = (c.req.query('thumbOf') || '').trim()
+    if (thumbOf) {
+      if (!/^\d{4}\/\d{2}\/[\w.-]+$/.test(thumbOf) || file.type !== 'image/webp' || file.size > 1024 * 1024) return c.json({ ok: false, error: '축소본 형식이 올바르지 않습니다' }, 400)
+      const tkey = `thumb/${thumbOf}.webp`
+      await c.env.R2.put(tkey, await file.arrayBuffer(), { httpMetadata: { contentType: 'image/webp' } })
+      return c.json({ ok: true, key: tkey, url: `/media/${tkey}` })
+    }
     const key = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
     await c.env.R2.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } })
     return c.json({ ok: true, key, url: `/media/${key}` })
@@ -1574,7 +1582,15 @@ app.get('/media/*', async (c) => {
   }
 
   const obj = await c.env.R2.get(key)
-  if (!obj) return c.notFound()
+  if (!obj) {
+    // 칼럼 목록 축소본(thumb/<원본 키>.webp)이 아직 없으면 원본으로 대신 응답 — 나중에 축소본이 생기면 바뀌도록 짧게 캐시
+    const orig = key.match(/^thumb\/(\d{4}\/\d{2}\/[\w.-]+)\.webp$/)?.[1]
+    const o = orig ? await c.env.R2.get(orig) : null
+    if (!o) return c.notFound()
+    return new Response(o.body as any, {
+      headers: { 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Type': o.httpMetadata?.contentType || 'image/jpeg', 'Content-Length': String(o.size) }
+    })
+  }
   return new Response(obj.body as any, {
     headers: {
       ...baseHeaders,

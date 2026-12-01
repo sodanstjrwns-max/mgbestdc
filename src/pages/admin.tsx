@@ -263,13 +263,28 @@ export function AdminPostEditor(type: string, post: DbPost | null, adminKey: str
               fd.append('file', blob);
               const res = await fetch('/api/admin/upload?key=' + encodeURIComponent(ADMIN_KEY), { method: 'POST', body: fd });
               const j = await res.json();
-              if (j.ok) { callback(j.url, blob.name || '이미지'); toast('이미지가 업로드되었습니다'); }
+              if (j.ok) { callback(j.url, blob.name || '이미지'); toast('이미지가 업로드되었습니다'); uploadListThumb(blob, j.key); }
               else toast('업로드 실패: ' + (j.error || ''), true);
             } catch(e) { toast('업로드 중 오류가 발생했습니다', true); }
           }
         }
       });
       ${post ? raw(`editor.setHTML(${JSON.stringify(post.content_html).replace(/</g, '\\u003c')});`) : ''}
+
+      // 칼럼 목록 카드용 축소본(폭 720 webp) — 원본과 같은 키로 thumb/ 아래에 저장. 실패해도 글 저장에는 영향 없음
+      async function uploadListThumb(blob, key) {
+        try {
+          if (!key || ['image/jpeg', 'image/png', 'image/webp'].indexOf(blob.type) < 0) return;
+          const bmp = await createImageBitmap(blob);
+          const w = Math.min(720, bmp.width), h = Math.round(bmp.height * w / bmp.width);
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+          const tb = await new Promise((r) => cv.toBlob(r, 'image/webp', 0.8));
+          if (!tb || tb.type !== 'image/webp') return;
+          const fd = new FormData(); fd.append('file', tb, 'thumb.webp');
+          await fetch('/api/admin/upload?key=' + encodeURIComponent(ADMIN_KEY) + '&thumbOf=' + encodeURIComponent(key), { method: 'POST', body: fd });
+        } catch (e) {}
+      }
 
       // 본문 이미지에 width/height 자동 주입 — 레이아웃 이동(CLS) 방지
       async function injectImgSizes(htmlStr) {

@@ -12,16 +12,61 @@ const fmtDate = (d: string) => d.replace(/-/g, '.')
 // 블로그 목록
 // ============================================================
 // DB 칼럼 (관리자 작성) — 목록에 함께 노출
-type DbPostLite = { slug: string; title: string; excerpt: string; category: string; published_at: string; created_at: string }
+type DbPostLite = { slug: string; title: string; excerpt: string; category: string; published_at: string; created_at: string; thumbnail?: string; content_html?: string }
 const escHtml = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// ------------------------------------------------------------
+// 칼럼 카드 사진 (2026-12-01 원장 요청: 사진이 먼저 보이는 카드형 목록)
+// 우선순위: 대표 이미지(thumbnail) → 본문 첫 이미지 → 같은 진료 분야의 병원 실사(2026-11 촬영본)
+// R2(/media/…) 이미지는 목록용 축소본 /media/thumb/<키>.webp 를 쓴다(없으면 /media 라우트가 원본으로 대신 응답)
+// ------------------------------------------------------------
+const TOPIC_IMG: Record<string, string> = {
+  implant: 'tx-implant', cavity: 'core-cavity', cosmetic: 'tx-cosmetic', ortho: 'tx-ortho', tmj: 'tx-tmj',
+  gum: 'tx-gum', prosthesis: 'tx-prosthesis', extraction: 'tx-extraction', preventive: 'life-smile', news: 'hero-lobby'
+}
+const topicImg = (category: string) => `/static/img/p2612/${TOPIC_IMG[catByName(category)?.slug || ''] || 'consult'}-720.webp`
+export function columnCardImg(p: { category?: string; thumbnail?: string; content_html?: string }): string {
+  const mediaThumb = (key: string) => `/media/thumb/${key}.webp`
+  if (p.thumbnail) return mediaThumb(p.thumbnail)
+  const src = (p.content_html || '').match(/<img\b[^>]*\ssrc=["']([^"']+)["']/i)?.[1] || ''
+  if (src.startsWith('/media/') && !src.startsWith('/media/thumb/')) return mediaThumb(src.slice(7))
+  if (/^https:\/\//.test(src)) return src
+  return topicImg(p.category || '')
+}
+
+type ColumnCard = { href: string; title: string; excerpt: string; category: string; date: string; img: string }
+function columnCardHtml(c: ColumnCard, i: number): string {
+  const ex = c.excerpt.length > 96 ? c.excerpt.slice(0, 96) + '…' : c.excerpt
+  return `
+            <a href="${c.href}" class="col-card reveal reveal-d${(i % 3) + 1}">
+              <span class="cc-img"><img src="${escHtml(c.img)}" alt="" width="720" height="480" ${i < 3 ? '' : 'loading="lazy"'} decoding="async" /></span>
+              <span class="cc-body">
+                <span class="cc-meta"><span class="cc-cat">${escHtml(c.category || '칼럼')}</span><time datetime="${escHtml(c.date)}">${fmtDate(c.date)}</time></span>
+                <h3>${escHtml(c.title)}</h3>
+                <span class="cc-ex">${escHtml(ex)}</span>
+                <span class="cc-by">${CLINIC.shortName}</span>
+              </span>
+            </a>`
+}
 
 export function BlogListPage(activeCat?: string, dbPosts: DbPostLite[] = []) {
   const posts = sortedPosts().filter((p) => !activeCat || p.category === activeCat)
   const dbFiltered = dbPosts.filter((p) => !activeCat || p.category === activeCat)
-  const [featured, ...rest] = posts
   // 토픽 허브: 카테고리가 진료 토픽이면 해당 진료 페이지로 역링크
   const activeCatDef = activeCat ? catByName(activeCat) : undefined
   const topicTx = activeCatDef && activeCatDef.slug !== 'news' ? getTreatment(activeCatDef.slug) : undefined
+  // 관리자 칼럼 + 기본 칼럼을 한 목록으로 — 최신 글 먼저
+  const cards: ColumnCard[] = [
+    ...dbFiltered.map((p) => ({
+      href: `/blog/${escHtml(p.slug)}`,
+      title: p.title,
+      excerpt: p.excerpt || '',
+      category: p.category || '칼럼',
+      date: (p.published_at || p.created_at || '').slice(0, 10),
+      img: columnCardImg(p)
+    })),
+    ...posts.map((p) => ({ href: `/blog/${p.slug}`, title: p.title, excerpt: p.excerpt, category: p.category, date: p.date, img: topicImg(p.category) }))
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
 
   return html`
     <section class="page-hero" data-ghost="COLUMN">
@@ -55,62 +100,9 @@ export function BlogListPage(activeCat?: string, dbPosts: DbPostLite[] = []) {
             : ''
         }
 
-        ${
-          featured
-            ? raw(`
-        <!-- 대표 글 -->
-        <a href="/blog/${featured.slug}" class="blog-feature reveal">
-          <div class="bf-visual"><i class="fa-solid ${featured.icon}"></i></div>
-          <div class="bf-body">
-            <span class="bf-cat">${featured.category}</span>
-            <h2>${featured.title}</h2>
-            <p>${featured.excerpt}</p>
-            <div class="bf-meta">
-              <span><i class="fa-regular fa-calendar"></i> ${fmtDate(featured.date)}</span>
-              <span><i class="fa-regular fa-clock"></i> ${featured.readMin}분</span>
-              <span class="bf-go">읽어보기 <i class="fa-solid fa-arrow-right"></i></span>
-            </div>
-          </div>
-        </a>`)
-            : ''
-        }
-
-        <!-- 나머지 글 그리드 -->
-        <div class="blog-grid">
-          ${raw(
-            dbFiltered
-              .map(
-                (p, i) => `
-            <a href="/blog/${escHtml(p.slug)}" class="blog-card reveal reveal-d${(i % 3) + 1}">
-              <span class="bc-ico"><i class="fa-solid fa-pen-nib"></i></span>
-              <span class="bc-cat">${escHtml(p.category || '칼럼')}</span>
-              <h3>${escHtml(p.title)}</h3>
-              <p>${escHtml((p.excerpt || '').slice(0, 92))}${(p.excerpt || '').length > 92 ? '…' : ''}</p>
-              <div class="bc-meta">
-                <span>${fmtDate((p.published_at || p.created_at || '').slice(0, 10))}</span>
-                <span class="bc-read">읽어보기</span>
-              </div>
-            </a>`
-              )
-              .join('')
-          )}
-          ${raw(
-            rest
-              .map(
-                (p, i) => `
-            <a href="/blog/${p.slug}" class="blog-card reveal reveal-d${(i % 3) + 1}">
-              <span class="bc-ico"><i class="fa-solid ${p.icon}"></i></span>
-              <span class="bc-cat">${p.category}</span>
-              <h3>${p.title}</h3>
-              <p>${p.excerpt.slice(0, 92)}…</p>
-              <div class="bc-meta">
-                <span>${fmtDate(p.date)}</span>
-                <span class="bc-read">${p.readMin}분 읽기</span>
-              </div>
-            </a>`
-              )
-              .join('')
-          )}
+        <!-- 칼럼 사진 카드 그리드 -->
+        <div class="col-grid">
+          ${raw(cards.map(columnCardHtml).join(''))}
         </div>
 
         ${

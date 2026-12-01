@@ -14,7 +14,7 @@ export function AboutHubPage() {
   const items = [
     { href: '/mission', icon: 'fa-hand-holding-heart', title: '병원소개', desc: `${CLINIC.mission} — 마곡베스트치과의 철학과 약속을 소개합니다.` },
     { href: '/doctors', icon: 'fa-user-doctor', title: '의료진', desc: `${CLINIC.directorCredential} ${d.name} 대표원장. 1인 책임 진료의 원칙을 확인하세요.` },
-    { href: '/facility', icon: 'fa-hospital', title: '시설·장비', desc: '프라임스캐너·임플란트 카보 엔진·에어플로우 등 디지털 진단 장비와 진료 공간.' },
+    { href: '/facility', icon: 'fa-hospital', title: '시설·장비', desc: '3D CT·프라임스캐너·임플란트 카보 엔진·에어플로우 등 진단·진료 장비와 진료 공간.' },
     { href: '/directions', icon: 'fa-location-dot', title: '오시는 길', desc: `${CLINIC.directions}. 진료시간·주차 안내까지 한 번에.` }
   ]
   return html`
@@ -132,17 +132,17 @@ export function MissionPage() {
         </div>
         <div class="pr-steps">
           <div class="pr-step reveal">
-            <div class="pr-img"><img src="/static/img/tx-ortho.webp" srcset="${srcset('/static/img/tx-ortho.webp')}" sizes="${SIZES.third}" alt="CT 영상을 함께 보며 설명하는 모습" loading="lazy" decoding="async" /><span class="pr-no">STEP 1</span></div>
+            <div class="pr-img"><img src="/static/img/p2612/tx-ortho.webp" srcset="${srcset('/static/img/p2612/tx-ortho.webp')}" sizes="${SIZES.third}" alt="CT 영상을 함께 보며 설명하는 모습" loading="lazy" decoding="async" /><span class="pr-no">STEP 1</span></div>
             <h3>정밀 진단, 함께 보며 설명</h3>
             <p>CT·구강스캐너로 상태를 확인하고, 영상을 화면에 띄워 환자분과 같이 봅니다. 이해되지 않는 치료는 시작하지 않습니다.</p>
           </div>
           <div class="pr-step reveal reveal-d1">
-            <div class="pr-img"><img src="/static/img/consult.webp" srcset="${srcset('/static/img/consult.webp')}" sizes="${SIZES.third}" alt="치료 계획을 상담하는 대표원장" loading="lazy" decoding="async" /><span class="pr-no">STEP 2</span></div>
+            <div class="pr-img"><img src="/static/img/p2612/consult.webp" srcset="${srcset('/static/img/p2612/consult.webp')}" sizes="${SIZES.third}" alt="치료 계획을 상담하는 대표원장" loading="lazy" decoding="async" /><span class="pr-no">STEP 2</span></div>
             <h3>과하지 않은 치료 계획</h3>
             <p>가능한 선택지를 모두 설명드리고, 환자분의 상황에 맞는 계획을 함께 정합니다. 서두르게 하지 않습니다.</p>
           </div>
           <div class="pr-step reveal reveal-d2">
-            <div class="pr-img"><img src="/static/img/tx-gum.webp" srcset="${srcset('/static/img/tx-gum.webp')}" sizes="${SIZES.third}" alt="확대경을 착용하고 정밀 진료 중인 대표원장" loading="lazy" decoding="async" /><span class="pr-no">STEP 3</span></div>
+            <div class="pr-img"><img src="/static/img/p2612/tx-gum.webp" srcset="${srcset('/static/img/p2612/tx-gum.webp')}" sizes="${SIZES.third}" alt="확대경을 착용하고 정밀 진료 중인 대표원장" loading="lazy" decoding="async" /><span class="pr-no">STEP 3</span></div>
             <h3>1인 책임진료, 그리고 관리</h3>
             <p>상담부터 치료, 치료 후 검진까지 대표원장이 직접 확인합니다. 담당자가 바뀌지 않으니 과정 전체가 이어집니다.</p>
           </div>
@@ -220,7 +220,7 @@ export function DirectionsPage() {
           <div class="reveal reveal-d1">
             <a href="https://map.naver.com/v5/search/${encodeURIComponent(CLINIC.addressFull)}" target="_blank" rel="noopener"
                style="display:block;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--sh-md);position:relative;text-decoration:none">
-              <img src="/static/img/hero-lobby.webp" srcset="${srcset('/static/img/hero-lobby.webp', 1920)}" sizes="${SIZES.half}" alt="${CLINIC.name} 진료 공간" loading="lazy" decoding="async" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" />
+              <img src="/static/img/p2612/hero-lobby.webp" srcset="${srcset('/static/img/p2612/hero-lobby.webp', 1920)}" sizes="${SIZES.half}" alt="${CLINIC.name} 접수·대기 공간" loading="lazy" decoding="async" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" />
               <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(23,32,28,0.82));display:flex;align-items:flex-end;padding:26px">
                 <div>
                   <div style="font-weight:800;color:#fff;font-size:1.2rem">${CLINIC.name}</div>
@@ -481,9 +481,13 @@ export function FacilityPage() {
           <div class="grid-3">
             ${raw(
               [
-                { src: '/static/img/facility-room.webp', label: '진료실', desc: '집중도 높은 컴팩트한 진료 공간' },
-                { src: '/static/img/consult.webp', label: '상담실', desc: '충분한 설명을 위한 독립 상담 공간' },
-                { src: '/static/img/hero-lobby.webp', label: '대기 공간', desc: '편안하게 기다리실 수 있는 공간' }
+                // 2026-12-01 원장 제공 새 촬영본(2026-11)
+                { src: '/static/img/p2612/fac-waiting.webp', label: '대기 공간', desc: '편안하게 기다리실 수 있는 공간' },
+                { src: '/static/img/p2612/facility-room.webp', label: '진료실', desc: '집중도 높은 컴팩트한 진료 공간' },
+                { src: '/static/img/p2612/fac-consult.webp', label: '상담실', desc: '충분한 설명을 위한 독립 상담 공간' },
+                { src: '/static/img/p2612/fac-ct.webp', label: 'X-ray실 · 3D CT', desc: '치아와 턱뼈를 3차원으로 촬영하는 CT실' },
+                { src: '/static/img/p2612/fac-printer.webp', label: '3D 프린터', desc: '원내에 갖춘 3D 프린터와 세척·경화 장비' },
+                { src: '/static/img/p2612/fac-airflow.webp', label: '에어플로우', desc: '미세 분말로 치아 표면을 관리하는 클리닝 장비' }
               ]
                 .map(
                   (s) => `

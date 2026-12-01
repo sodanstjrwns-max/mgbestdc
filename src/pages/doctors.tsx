@@ -19,7 +19,7 @@ export function DoctorsListPage() {
           DOCTORS.map(
             (d) => `
           <div class="doc-card reveal">
-            <div class="dc-photo"><img src="/static/img/dr-kim-stool.webp" srcset="${srcset('/static/img/dr-kim-stool.webp', 1045)}" sizes="${SIZES.card}" alt="${d.name} ${d.title}" loading="lazy" decoding="async" /></div>
+            <div class="dc-photo"><img src="/static/img/p2612/dr-kim-stool.webp" srcset="${srcset('/static/img/p2612/dr-kim-stool.webp', 1045)}" sizes="${SIZES.card}" alt="${d.name} ${d.title}" loading="lazy" decoding="async" /></div>
             <div>
               <h2>${d.name} <span style="font-size:1rem;color:var(--ink-3)">${d.title}</span></h2>
               <div class="dc-title">${d.credential}</div>
@@ -60,7 +60,7 @@ export function DoctorDetailPage(slug: string) {
       <div class="container">
         <div class="doctor-feature">
           <div class="doctor-photo reveal reveal-wipe">
-            <img src="/static/img/dr-kim-standing.webp" srcset="${srcset('/static/img/dr-kim-standing.webp', 1045)}" sizes="${SIZES.half}" alt="${d.name} ${d.title}" width="1045" height="1306" loading="lazy" decoding="async" />
+            <img src="/static/img/p2612/dr-kim-standing.webp" srcset="${srcset('/static/img/p2612/dr-kim-standing.webp', 1045)}" sizes="${SIZES.half}" alt="${d.name} ${d.title}" width="1045" height="1306" loading="lazy" decoding="async" />
             <div class="ph-label"><span class="pn">${d.name} ${d.title}</span><br /><span class="pc">${d.credential}</span></div>
           </div>
           <div class="reveal reveal-d1">
@@ -147,7 +147,7 @@ export function personSchema(slug: string, siteUrl: string, opts: { compact?: bo
     name: d.name,
     jobTitle: d.title,
     description: d.credential,
-    image: `${siteUrl}/static/img/${opts.compact ? 'dr-kim-stool.webp' : 'dr-kim-standing.webp'}`,
+    image: `${siteUrl}/static/img/p2612/${opts.compact ? 'dr-kim-stool.webp' : 'dr-kim-standing.webp'}`,
     url: `${siteUrl}/doctors/${d.slug}`,
     medicalSpecialty: 'Dentistry',
     worksFor: { '@id': `${siteUrl}/#organization` },

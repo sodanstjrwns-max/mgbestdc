@@ -13,19 +13,19 @@ const FUNNEL = [
 ]
 
 const CORE_IMG: Record<string, string> = {
-  implant: '/static/img/core-implant.webp',
-  cavity: '/static/img/core-cavity.webp',
-  cosmetic: '/static/img/core-cosmetic.webp'
+  implant: '/static/img/p2612/core-implant.webp',
+  cavity: '/static/img/p2612/core-cavity.webp',
+  cosmetic: '/static/img/p2612/core-cosmetic.webp'
 }
 
 // tx-index 호버 시 커서 옆에 뜨는 프리뷰 이미지
 const TX_PREVIEW: Record<string, string> = {
-  ortho: '/static/img/tx-ortho.webp',
-  tmj: '/static/img/doctor-care.webp',
-  gum: '/static/img/consult.webp',
-  prosthesis: '/static/img/tx-cosmetic.webp',
-  extraction: '/static/img/facility-room.webp',
-  preventive: '/static/img/life-smile.webp'
+  ortho: '/static/img/p2612/tx-ortho.webp',
+  tmj: '/static/img/p2612/doctor-care.webp',
+  gum: '/static/img/p2612/tx-gum.webp',
+  prosthesis: '/static/img/p2612/tx-prosthesis.webp',
+  extraction: '/static/img/p2612/tx-extraction.webp',
+  preventive: '/static/img/p2612/life-smile.webp'
 }
 
 export function HomePage(cases: DbCase[] = [], isMember = false) {
@@ -34,8 +34,8 @@ export function HomePage(cases: DbCase[] = [], isMember = false) {
     <!-- ============ HERO — 풀블리드 포토 ============ -->
     <section class="hero" id="hero">
       <div class="hero-bg" aria-hidden="true">
-        <img src="/static/img/hero-lobby.webp" srcset="${srcset('/static/img/hero-lobby.webp', 1920)}" sizes="100vw" alt="마곡베스트치과의원 로비 전경 — 마곡나루역 1번 출구 앞" fetchpriority="high" />
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/static/img/hero-lobby.webp" onloadeddata="this.classList.add('on')">
+        <img src="/static/img/p2612/hero-lobby.webp" srcset="${srcset('/static/img/p2612/hero-lobby.webp', 1920)}" sizes="100vw" alt="마곡베스트치과의원 접수·대기 공간 — 마곡나루역 1번 출구 도보 3분" fetchpriority="high" />
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/static/img/p2612/hero-lobby.webp" onloadeddata="this.classList.add('on')">
           <source src="/media/video/branding-hero.mp4" type="video/mp4" />
         </video>
       </div>
@@ -142,7 +142,7 @@ export function HomePage(cases: DbCase[] = [], isMember = false) {
             CORE_TREATMENTS.map(
               (t, i) => `
             <a href="/treatments/${t.slug}" class="core-photo-card reveal reveal-d${i + 1}" id="core-${t.slug}">
-              <span class="cpc-img"><img src="${CORE_IMG[t.slug] || '/static/img/facility-room.webp'}" srcset="${srcset(CORE_IMG[t.slug] || '/static/img/facility-room.webp')}" sizes="${SIZES.third}" alt="${t.name}" loading="lazy" decoding="async" /></span>
+              <span class="cpc-img"><img src="${CORE_IMG[t.slug] || '/static/img/p2612/facility-room.webp'}" srcset="${srcset(CORE_IMG[t.slug] || '/static/img/p2612/facility-room.webp')}" sizes="${SIZES.third}" alt="${t.name}" loading="lazy" decoding="async" /></span>
               <span class="cpc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
               <span class="cpc-body">
                 <span class="cpc-title" style="display:block">${t.name}</span>
@@ -175,7 +175,7 @@ export function HomePage(cases: DbCase[] = [], isMember = false) {
           ${raw(
             GENERAL_TREATMENTS.map(
               (t) => `
-            <a href="/treatments/${t.slug}" class="tx-row" data-preview="${TX_PREVIEW[t.slug] || '/static/img/consult.webp'}">
+            <a href="/treatments/${t.slug}" class="tx-row" data-preview="${TX_PREVIEW[t.slug] || '/static/img/p2612/consult.webp'}">
               <span class="tx-name">${t.name}</span>
               <span class="tx-desc">${t.tagline}</span>
               <span class="tx-go" aria-hidden="true">자세히 보기</span>
@@ -239,7 +239,7 @@ export function HomePage(cases: DbCase[] = [], isMember = false) {
             </div>
           </div>
           <div class="doctor-photo reveal reveal-wipe">
-            <img src="/static/img/dr-kim-stool.webp" srcset="${srcset('/static/img/dr-kim-stool.webp', 1045)}" sizes="${SIZES.half}" alt="${d.name} 대표원장" loading="lazy" decoding="async" />
+            <img src="/static/img/p2612/dr-kim-stool.webp" srcset="${srcset('/static/img/p2612/dr-kim-stool.webp', 1045)}" sizes="${SIZES.half}" alt="${d.name} 대표원장" loading="lazy" decoding="async" />
             <div class="ph-label">
               <div class="pn">${d.name} 대표원장</div>
               <div class="pc">${d.credential}</div>

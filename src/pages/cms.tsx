@@ -105,7 +105,7 @@ export function postAuthorBox(updated: string, clinic = false) {
   </aside>`
   }
   return `<aside class="post-author" aria-label="작성 의료진">
-    <a href="/doctors/${d.slug}"><img src="/static/img/dr-kim-stool-720.webp" alt="${esc(d.name)} ${esc(d.title)}" width="72" height="72" loading="lazy" decoding="async" /></a>
+    <a href="/doctors/${d.slug}"><img src="/static/img/p2612/dr-kim-stool-720.webp" alt="${esc(d.name)} ${esc(d.title)}" width="72" height="72" loading="lazy" decoding="async" /></a>
     <div>
       <div class="pa-role">작성·감수</div>
       <a href="/doctors/${d.slug}" class="pa-name">${esc(d.name)} ${esc(d.title)}</a>

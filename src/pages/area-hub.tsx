@@ -113,7 +113,7 @@ export function MagokHubPage() {
 
             <div class="t-section reveal">
               <h2>진료에 쓰는 장비</h2>
-              <p>본을 뜨지 않고 입안을 디지털로 기록하는 ${CLINIC.equipment[3].name}, 임플란트 식립 토크를 제어하는 ${CLINIC.equipment[2].name}, 치아 표면과 잇몸 라인을 관리하는 ${CLINIC.equipment[0].name}, 턱관절 물리치료용 ${CLINIC.equipment[1].name}를 갖추고 있습니다. <a href="/facility" style="color:var(--brand);font-weight:700">시설·장비 보기</a></p>
+              <p>치아와 턱뼈를 3차원으로 촬영하는 ${CLINIC.equipment[0].name}, 본을 뜨지 않고 입안을 디지털로 기록하는 ${CLINIC.equipment[4].name}, 임플란트 식립 토크를 제어하는 ${CLINIC.equipment[3].name}, 치아 표면과 잇몸 라인을 관리하는 ${CLINIC.equipment[1].name}, 턱관절 물리치료용 ${CLINIC.equipment[2].name}를 갖추고 있습니다. <a href="/facility" style="color:var(--brand);font-weight:700">시설·장비 보기</a></p>
             </div>
 
             <div class="t-section reveal">

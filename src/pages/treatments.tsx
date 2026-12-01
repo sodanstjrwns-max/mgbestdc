@@ -32,18 +32,18 @@ export const txLastReviewed = (slug: string) => TX_LAST_REVIEWED[slug] || TX_REV
 // 진료 전체 목록
 // ============================================================
 const TX_PREVIEW: Record<string, string> = {
-  ortho: '/static/img/tx-ortho.webp',
-  tmj: '/static/img/tx-tmj.webp',
-  gum: '/static/img/tx-gum.webp',
-  prosthesis: '/static/img/tx-prosthesis.webp',
-  extraction: '/static/img/tx-extraction.webp',
-  preventive: '/static/img/life-smile.webp'
+  ortho: '/static/img/p2612/tx-ortho.webp',
+  tmj: '/static/img/p2612/tx-tmj.webp',
+  gum: '/static/img/p2612/tx-gum.webp',
+  prosthesis: '/static/img/p2612/tx-prosthesis.webp',
+  extraction: '/static/img/p2612/tx-extraction.webp',
+  preventive: '/static/img/p2612/life-smile.webp'
 }
 
 const LIST_IMG: Record<string, string> = {
-  implant: '/static/img/tx-implant.webp',
-  cavity: '/static/img/consult.webp',
-  cosmetic: '/static/img/tx-cosmetic.webp'
+  implant: '/static/img/p2612/tx-implant.webp',
+  cavity: '/static/img/p2612/core-cavity.webp',
+  cosmetic: '/static/img/p2612/tx-cosmetic.webp'
 }
 
 export function TreatmentsListPage() {
@@ -66,7 +66,7 @@ export function TreatmentsListPage() {
             CORE_TREATMENTS.map(
               (t, i) => `
             <a href="/treatments/${t.slug}" class="core-photo-card reveal reveal-d${i + 1}">
-              <span class="cpc-img"><img src="${LIST_IMG[t.slug] || '/static/img/facility-room.webp'}" srcset="${srcset(LIST_IMG[t.slug] || '/static/img/facility-room.webp')}" sizes="${SIZES.third}" alt="${t.name}" loading="lazy" decoding="async" /></span>
+              <span class="cpc-img"><img src="${LIST_IMG[t.slug] || '/static/img/p2612/facility-room.webp'}" srcset="${srcset(LIST_IMG[t.slug] || '/static/img/p2612/facility-room.webp')}" sizes="${SIZES.third}" alt="${t.name}" loading="lazy" decoding="async" /></span>
               <span class="cpc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
               <span class="cpc-body">
                 
@@ -85,7 +85,7 @@ export function TreatmentsListPage() {
           ${raw(
             GENERAL_TREATMENTS.map(
               (t) => `
-            <a href="/treatments/${t.slug}" class="tx-row" data-preview="${TX_PREVIEW[t.slug] || '/static/img/consult.webp'}">
+            <a href="/treatments/${t.slug}" class="tx-row" data-preview="${TX_PREVIEW[t.slug] || '/static/img/p2612/consult.webp'}">
               <span class="tx-name">${t.name}</span>
               <span class="tx-desc">${t.tagline}</span>
               <span class="tx-go" aria-hidden="true">자세히 보기</span>
@@ -112,15 +112,16 @@ export function TreatmentsListPage() {
 // 진료 상세 (1,500자+ / MedicalProcedure 스키마 / 인링크)
 // ============================================================
 const TX_IMG: Record<string, { src: string; alt: string }> = {
-  implant: { src: '/static/img/tx-implant.webp', alt: '임플란트 정밀 진료 모습' },
-  cavity: { src: '/static/img/consult.webp', alt: '충치치료 상담 모습' },
-  cosmetic: { src: '/static/img/tx-cosmetic.webp', alt: '심미 보철물을 직접 보여주며 설명하는 대표원장' },
-  ortho: { src: '/static/img/tx-ortho.webp', alt: 'CT 영상을 짚어가며 치아 배열을 설명하는 모습' },
-  tmj: { src: '/static/img/tx-tmj.webp', alt: '체어사이드에서 환자 상태를 살피는 대표원장' },
-  gum: { src: '/static/img/tx-gum.webp', alt: '확대경을 착용하고 정밀 진료 중인 대표원장' },
-  prosthesis: { src: '/static/img/tx-prosthesis.webp', alt: '보철물을 직접 보여주며 설명하는 대표원장' },
-  extraction: { src: '/static/img/tx-extraction.webp', alt: '수술 가운을 갖추고 발치 시술 중인 모습' },
-  preventive: { src: '/static/img/facility-room.webp', alt: '예방 진료 공간' }
+  // 2026-12-01 새 촬영본(마곡베스트 원장 제공, 2026-11 촬영)으로 교체
+  implant: { src: '/static/img/p2612/tx-implant.webp', alt: '임플란트 모형을 들고 치료 과정을 설명하는 대표원장' },
+  cavity: { src: '/static/img/p2612/core-cavity.webp', alt: '엑스레이 사진을 짚어 가며 충치 상태를 설명하는 대표원장' },
+  cosmetic: { src: '/static/img/p2612/tx-cosmetic.webp', alt: '치아 모형을 손에 들고 설명을 듣는 상담 장면' },
+  ortho: { src: '/static/img/p2612/tx-ortho.webp', alt: 'CT 영상을 짚어 가며 설명하는 대표원장' },
+  tmj: { src: '/static/img/p2612/tx-tmj.webp', alt: '체어사이드에서 환자분의 이야기를 듣는 대표원장' },
+  gum: { src: '/static/img/p2612/tx-gum.webp', alt: '확대경을 착용하고 정밀 진료 중인 대표원장' },
+  prosthesis: { src: '/static/img/p2612/tx-prosthesis.webp', alt: '보철물을 디지털로 설계하는 화면' },
+  extraction: { src: '/static/img/p2612/tx-extraction.webp', alt: '수술실에서 진료 기구를 준비하는 대표원장' },
+  preventive: { src: '/static/img/p2612/life-smile.webp', alt: '구강 사진을 화면에 띄워 함께 보며 설명하는 대표원장' }
 }
 
 export function TreatmentDetailPage(t: Treatment, topicCases: DbCase[] = [], topicColumns: DbPost[] = []) {
