@@ -490,7 +490,7 @@ function FloatingCta() {
 // ============================================================
 // 전체 페이지 래퍼
 // ============================================================
-export function Layout(meta: SeoMeta, body: ReturnType<typeof html>, opts?: { member?: MemberInfo }) {
+export function Layout(meta: SeoMeta, body: ReturnType<typeof html>, opts?: { member?: MemberInfo; overlay?: any }) {
   return html`<!DOCTYPE html>
     <html lang="ko">
       ${Head(meta)}
@@ -501,6 +501,7 @@ export function Layout(meta: SeoMeta, body: ReturnType<typeof html>, opts?: { me
         <main>${body}</main>
         ${Footer(meta.path)}
         ${FloatingCta()}
+        ${opts?.overlay || ''}
         <script src="/static/app.js?v=design5" defer></script>
         ${meta.path === '/' ? raw(IMMERSIVE_SCRIPTS) : ''}
       </body>

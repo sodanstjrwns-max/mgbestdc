@@ -1,5 +1,14 @@
 # 마곡베스트치과의원 (Magok Best Dental Clinic)
 
+## 2026-12-03 홈 팝업 배너(/admin/popups) — 원장 직접 등록
+- 관리자 메뉴 「팝업 배너」: 이미지 올리기(JPG·PNG·WebP, 300KB 넘거나 큰 이미지는 브라우저에서 가로 1440px 이하 WebP로 줄인 뒤 8MB 이하만 저장), 이미지 속 글자(alt, 필수), 누르면 이동할 주소(선택, https:// 또는 /경로), 시작하는 날(필수)·마지막 날(선택 — 비우면 숨길 때까지), 공개/숨김, ↑↓ 순서, 수정·삭제.
+- 저장 위치: D1 표 `popups`(`migrations/0005_popups.sql`), 이미지 R2 `popups/<yyyymmdd>-<16hex>.webp|jpg|png` → 주소 `/media/popups/…`(브라우저 1년·CDN 하루 캐시, 키 재사용 금지). `/static/img`(30일 캐시)에는 두지 않는다.
+- 홈(`/`)은 `enabled=1`, 오늘(한국 날짜)이 시작일 이후이고 마지막 날이 없거나 지나지 않은 것만 `sort_order` 순으로 띄운다(작업 단위 메모리 30초 — 저장 후 1분 안 반영). D1 장애 시 `src/data/popups.ts` 비상용 목록(평소 비어 있음).
+- 인증: 기존 관리자 키(`?key=`). 쓰기 API(`/api/admin/popups*`)는 같은 사이트 Origin 만 허용.
+- 손으로 넣기: `wrangler r2 object put magok-best-dental-media/popups/<새이름>.webp --file … --content-type image/webp --remote` 후 `popups` 에 INSERT.
+- ⚠ 운영 D1 의 `d1_migrations` 에는 0001~0003 만 기록돼 있다(0004_fees 는 기록 없이 이미 적용돼 있고, 0005_popups 는 `wrangler d1 execute --remote --file` 로 적용). `npm run db:migrate:prod` 를 그대로 돌리면 0004 의 수가표 시드 INSERT 가 다시 들어가 항목이 중복되니 쓰지 말 것.
+- 시험: `npm test`(가짜 DB·R2, `tests/popups.test.ts`).
+
 ## 프로젝트 개요
 - **병원명**: 마곡베스트치과의원
 - **대표원장**: 김민 (보건복지부 인증 통합치의학과 전문의)

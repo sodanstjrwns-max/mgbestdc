@@ -19,7 +19,9 @@ import { CONTENT_DATES, latestDate } from './data/content-dates'
 import { isClinicPublishedDbPost, isClinicPublishedStaticPost } from './data/authorship'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './google-hide'
 import { NoticeListPage, NoticeDetailPage, DbColumnDetailPage, DbCasesPage, DbCaseDetailPage, dbBlogPostingSchema, noticeSchema, txSlugOfCategory, kstIso, type DbPost, type DbCase } from './pages/cms'
-import { AdminShell, AdminPostList, AdminPostEditor, AdminCases, AdminReservations, AdminFees } from './pages/admin'
+import { AdminShell, AdminPostList, AdminPostEditor, AdminCases, AdminReservations, AdminFees, AdminPopups, type DbPopup } from './pages/admin'
+import { loadHomePopups, homePopup } from './popup'
+import { registerPopupAdmin } from './popup-admin'
 import { AdminStats, fetchSiteStats, STATS_TOKEN, MASTER_KEY } from './pages/stats'
 import { SignupPage, LoginPage } from './pages/member'
 import { hashPassword, verifyPassword, createSessionToken, getSessionUser, sessionSecret, sessionCookieHeader, clearSessionCookieHeader, isValidEmail } from './auth'
@@ -94,12 +96,15 @@ app.use('*', async (c, next) => {
 app.get('/', async (c) => {
   const member = await getSessionUser(c)
   let homeCases: DbCase[] = []
+  // 홈 팝업 배너(관리자 「팝업 배너」) — 사례 조회와 동시에 읽는다(30초 메모리, 실패 시 팝업 없음). src/popup.ts
+  const popupsP = loadHomePopups(c.env?.DB)
   try {
     if (c.env?.DB) {
       const res = await c.env.DB.prepare("SELECT * FROM cases WHERE status = 'published' ORDER BY created_at DESC LIMIT 3").all()
       homeCases = (res.results || []) as any
     }
   } catch (e) { /* 테이블 미생성 시 빈 목록 */ }
+  const popups = await popupsP
   return c.html(
     Layout(
       {
@@ -173,7 +178,7 @@ app.get('/', async (c) => {
         ]
       },
       HomePage(homeCases, !!member),
-      { member }
+      { member, overlay: homePopup(popups) }
     )
   )
 })
@@ -1243,6 +1248,23 @@ app.get('/admin/fees', async (c) => {
   return c.html(AdminShell('비급여 수가', key, 'fees', AdminFees(rows, key)))
 })
 
+// 홈 팝업 배너 (2026-12-03) — 원장이 직접 등록·수정·삭제. API 는 src/popup-admin.ts, 홈 표시는 src/popup.ts
+app.get('/admin/popups', async (c) => {
+  if (!adminAuthed(c)) return c.redirect('/admin')
+  const key = c.req.query('key') || ''
+  let rows: DbPopup[] = []
+  try {
+    if (c.env?.DB) {
+      const res = await c.env.DB.prepare('SELECT * FROM popups ORDER BY sort_order ASC, id ASC LIMIT 200').all()
+      rows = (res.results || []) as unknown as DbPopup[]
+    }
+  } catch (e) { /* 표 미생성 시 빈 목록 */ }
+  c.header('Cache-Control', 'no-store')
+  c.header('X-Robots-Tag', 'noindex, nofollow')
+  return c.html(AdminShell('팝업 배너', key, 'popups', AdminPopups(rows)))
+})
+registerPopupAdmin(app, adminAuthed)
+
 // 수가표 전체 저장 (교체) — 발행/비발행 플래그 포함
 app.post('/api/admin/fees', async (c) => {
   if (!adminAuthed(c)) return c.json({ ok: false, error: 'unauthorized' }, 401)
@@ -1549,7 +1571,9 @@ app.get('/media/*', async (c) => {
   if (!key || key.includes('..')) return c.notFound()
 
   const baseHeaders: Record<string, string> = {
-    'Cache-Control': 'public, max-age=31536000, immutable',
+    // 홈 팝업 이미지(popups/…)는 키가 매번 새 이름이라 브라우저 1년. 앞단 CDN 은 하루만 들고 있다가 다시 물어
+    // 관리자에서 지운 이미지가 CDN 에 오래 남지 않게 한다.
+    'Cache-Control': key.startsWith('popups/') ? 'public, max-age=31536000, s-maxage=86400, immutable' : 'public, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes'
   }
