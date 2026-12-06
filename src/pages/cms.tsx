@@ -77,6 +77,11 @@ export function faqsFromArticleHtml(html: string): { q: string; a: string }[] {
 }
 
 /** 본문 이미지: alt 없으면 제목 기반, 첫 이미지 제외 loading=lazy, decoding=async */
+/** 본문 원고 속 <h1> → <h2> (페이지 제목 H1 은 템플릿이 하나만 둔다 — 2026-12-06 서치어드바이저 H1 중복) */
+export function demoteBodyH1(html: string): string {
+  return String(html || '').replace(/<(\/?)h1(\b[^>]*)>/gi, '<$1h2$2>')
+}
+
 export function enhanceContentImages(html: string, title: string): string {
   let n = 0
   return String(html || '').replace(/<img\b([^>]*)>/gi, (_m, attrs: string) => {
@@ -207,7 +212,7 @@ export function NoticeDetailPage(post: DbPost, others: DbPost[]) {
 
     <section class="pad">
       <div class="container" style="max-width:860px">
-        <div class="post-body cms-body reveal">${raw(post.content_html)}</div>
+        <div class="post-body cms-body reveal">${raw(demoteBodyH1(post.content_html))}</div>
         <div style="margin-top:48px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <a href="/notice" class="btn btn-ghost"><i class="fa-solid fa-list"></i> 목록으로</a>
           <a href="/reservation" class="btn btn-primary">예약 문의 <i class="fa-solid fa-arrow-right"></i></a>
@@ -244,7 +249,7 @@ export function DbColumnDetailPage(post: DbPost, others: DbPost[], relatedCases:
   const doctor = DOCTORS[0]
   const clinic = isClinicPublishedDbPost(post) // 원장 작성 근거 없음 → 병원 발행 표시
   const summary = answerSummary(post.excerpt, post.content_html)
-  const body = enhanceContentImages(post.content_html, post.title)
+  const body = enhanceContentImages(demoteBodyH1(post.content_html), post.title)
   const updated = String(post.updated_at || post.published_at || post.created_at || '').slice(0, 10)
   const txSlug = txSlugOfCategory(post.category)
   return html`
