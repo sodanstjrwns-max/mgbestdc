@@ -13,6 +13,7 @@ type SeoMeta = {
   jsonLd?: object[]
   noindex?: boolean
   noindexFollow?: boolean // 빈 목록 등: noindex, follow (링크는 따라감)
+  noTracking?: boolean // true 면 Clarity 를 넣지 않음 (관리자 경로 404 등)
   article?: { published: string; modified?: string; tags?: string[]; author?: string } // author: 생략 시 /doctors
 }
 
@@ -22,6 +23,9 @@ const SITE_URL = 'https://mgbestdc.kr'
 // 파일 해시는 vite.config.ts 가 빌드 시 주입 (dev 서버 등 미주입 시 'dev')
 declare const __PM_VER__: { js: string; css: string } | undefined
 const PM_VER = typeof __PM_VER__ !== 'undefined' ? __PM_VER__ : { js: 'dev', css: 'dev' }
+
+// Microsoft Clarity (화면 녹화) — 관리자 화면(/admin, /admin/*)에는 넣지 않는다 (2026-12-06, 상담 내역 녹화 방지)
+const CLARITY_SNIPPET = `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc8341dz7r");</script>`
 const IMMERSIVE_SCRIPTS = [
   '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>',
   '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>',
@@ -127,7 +131,7 @@ export function Head(meta: SeoMeta) {
       )}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYKCDVQMQE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZYKCDVQMQE',{anonymize_ip:true});</script>
-<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc8341dz7r");</script>
+${meta.noTracking || meta.path === '/admin' || meta.path.startsWith('/admin/') ? '' : raw(CLARITY_SNIPPET)}
 <script defer src="https://pf-dashboard-2nt.pages.dev/beacon.js"></script>
     </head>
   `

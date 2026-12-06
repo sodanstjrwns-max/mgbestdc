@@ -2042,7 +2042,7 @@ app.get('/api/local-stats', async (c) => {
 app.notFound((c) =>
   c.html(
     Layout(
-      { title: `페이지를 찾을 수 없습니다 | ${CLINIC.name}`, description: '요청하신 페이지를 찾을 수 없습니다.', path: '/404' },
+      { title: `페이지를 찾을 수 없습니다 | ${CLINIC.name}`, description: '요청하신 페이지를 찾을 수 없습니다.', path: '/404', noTracking: c.req.path === '/admin' || c.req.path.startsWith('/admin/') },
       html`<section class="page-hero" style="text-align:center;min-height:60vh;display:flex;align-items:center">
         <div class="container">
           <div style="font-size:6rem;font-weight:900;color:var(--brand);opacity:0.2">404</div>
