@@ -66,9 +66,17 @@ app.use('*', async (c, next) => {
 // SEO: 메타 디스크립션 최적화 — 짧으면(40자 미만) 병원 소개 문구를 덧붙여 50~160자 확보
 function seoDesc(base: string, suffix: string): string {
   const t = (base || '').replace(/\s+/g, ' ').trim()
-  if (t.length >= 40) return t.length > 160 ? t.slice(0, 157) + '…' : t
+  // 70자 미만이면 꼬리(병원·페이지 안내)를 붙여 80자 안팎으로 (2026-12-09 구조 점검: description 70~160자)
+  if (t.length >= 70) return t.length > 160 ? t.slice(0, 157) + '…' : t
   const merged = `${t} ${suffix}`.trim()
   return merged.length > 160 ? merged.slice(0, 157) + '…' : merged
+}
+
+// title 65자 초과 시 뒤쪽 꼬리(병원명)부터 줄인다 — 앞쪽 글 제목은 유지
+function seoTitle(main: string, tail: string): string {
+  const full = `${main} | ${tail}`
+  if (full.length <= 65) return full
+  return main.length <= 65 ? main : main.slice(0, 64) + '…'
 }
 
 // 보안 헤더 (동적 HTML 응답 — 정적 자산은 public/_headers)
@@ -194,8 +202,8 @@ app.get('/about', (c) =>
   c.html(
     Layout(
       {
-        title: `소개 | ${CLINIC.name}`,
-        description: `${CLINIC.name} 소개 — 병원소개·의료진·시설·장비·오시는 길을 한눈에 확인하세요. ${CLINIC.directions}.`,
+        title: `소개 | ${CLINIC.name} (${CLINIC.station} 도보 3분)`,
+        description: `${CLINIC.name} 소개 — 병원소개·의료진·시설·장비·오시는 길을 한눈에 확인하세요. ${CLINIC.addressShort}, ${CLINIC.directions}.`,
         path: '/about',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '소개', path: '/about' }]),
@@ -283,7 +291,7 @@ app.get('/doctors', (c) =>
     Layout(
       {
         title: `의료진 소개 | ${CLINIC.name}`,
-        description: `${CLINIC.directorCredential} ${DOCTORS[0].name} 대표원장. 1인 책임 진료로 진단부터 사후 관리까지 함께합니다.`,
+        description: `${CLINIC.name} 의료진 소개 — ${CLINIC.directorCredential} ${DOCTORS[0].name} 대표원장. 1인 책임 진료로 진단부터 사후 관리까지 함께합니다. ${CLINIC.directions}.`,
         path: '/doctors',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '의료진', path: '/doctors' }]),
@@ -574,7 +582,7 @@ app.get('/faq', (c) =>
     Layout(
       {
         title: `자주 묻는 질문 | ${CLINIC.name}`,
-        description: `임플란트·충치치료·심미치료·교정 등 진료별 자주 묻는 질문과 병원 이용 안내를 한 곳에 모았습니다.`,
+        description: `${CLINIC.name} 자주 묻는 질문 — 임플란트·충치치료·심미치료·교정·턱관절·잇몸·보철·사랑니·예방 검진 등 진료별 질문과 병원 이용 안내를 한 곳에 모았습니다. ${CLINIC.directions}.`,
         path: '/faq',
         jsonLd: [breadcrumbSchema([{ name: '홈', path: '/' }, { name: '자주 묻는 질문', path: '/faq' }]), faqPageSchema()]
       },
@@ -728,7 +736,7 @@ app.get('/cases', async (c) => {
     Layout(
       {
         title: cat ? `${cat} 진료사례 | ${CLINIC.name}` : `비포·애프터 진료사례 | ${CLINIC.name}`,
-        description: `마곡베스트치과의원의 실제 ${cat ? cat + ' ' : ''}진료 사례 모음. 임플란트·충치치료·심미치료 과정을 사례별로 확인하실 수 있습니다.`,
+        description: `마곡베스트치과의원의 실제 ${cat ? cat + ' ' : ''}진료 사례 모음. 임플란트·충치치료·심미치료 과정을 사례별로 확인하실 수 있습니다. 치료 결과는 개인에 따라 다를 수 있습니다. ${CLINIC.directions}.`,
         path: '/cases',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '진료사례', path: '/cases' }]),
@@ -829,7 +837,7 @@ app.get('/notice', async (c) => {
     Layout(
       {
         title: `공지사항 | ${CLINIC.name}`,
-        description: `${CLINIC.name} 공지사항 — 진료 일정 변경과 병원 소식을 안내드립니다.`,
+        description: `${CLINIC.name} 공지사항 — 진료 일정 변경과 병원 소식을 안내드립니다. ${CLINIC.addressShort}, ${CLINIC.directions}. 문의 ${CLINIC.phone}.`,
         path: '/notice',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '공지사항', path: '/notice' }]),
@@ -900,7 +908,7 @@ app.get('/blog', async (c) => {
     Layout(
       {
         title: `건강칼럼 | ${CLINIC.name} (${CLINIC.station} 도보 3분)`,
-        description: `${CLINIC.shortName} 건강칼럼 — 임플란트·충치치료·심미치료·구강관리 정보를 전해드립니다.`,
+        description: `${CLINIC.shortName} 건강칼럼 — ${BLOG_CATEGORIES.filter((x) => x.slug !== 'news').map((x) => x.name).join(', ')} 분야별 치아 건강 정보와 일상 속 구강 관리 이야기를 전해드립니다. ${CLINIC.directions}.`,
         path: '/blog',
         jsonLd: [
           breadcrumbSchema([{ name: '홈', path: '/' }, { name: '건강칼럼', path: '/blog' }]),
@@ -935,7 +943,7 @@ app.get('/blog/category/:cat', async (c) => {
     Layout(
       {
         title: `${cat.name} 칼럼 | ${CLINIC.name}`,
-        description: `${cat.name} 관련 건강 칼럼 모음 — 마곡나루역 도보 3분 ${CLINIC.name}이 전하는 ${cat.name} 정보와 관리 가이드입니다.`,
+        description: `${cat.name} 관련 건강 칼럼 모음 — 마곡나루역 도보 3분 ${CLINIC.name}이 전하는 ${cat.name} 정보와 관리 가이드입니다. ${CLINIC.addressShort}.`,
         path: `/blog/category/${catSlug}`,
         noindexFollow: isEmptyCat,
         jsonLd: [breadcrumbSchema([{ name: '홈', path: '/' }, { name: '건강칼럼', path: '/blog' }, { name: cat.name, path: `/blog/category/${catSlug}` }]), blogListSchema(SITE_URL, dbPosts, cat.name)]
@@ -993,7 +1001,7 @@ app.get('/blog/:slug', async (c) => {
       Layout(
         {
           // 표준: '{글 제목} | {병원명}' (제목 안에 병원명이 이미 있으면 중복 제거)
-          title: `${dbPost.title.replace(/\s*[|｜]\s*마곡베스트치과\s*$/, '')} | ${CLINIC.shortName}`,
+          title: seoTitle(dbPost.title.replace(/\s*[|｜]\s*마곡베스트치과\s*$/, ''), CLINIC.shortName),
           description: seoDesc(dbPost.excerpt || dbPost.title, `${CLINIC.name} 건강칼럼. 마곡나루역 1번 출구 앞, 서울대 출신 대표원장 직접 진료.`),
           path: `/blog/${slug}`,
           ogType: 'article',

@@ -945,9 +945,9 @@ main { padding-top: var(--header-h); position: relative; z-index: 1; }
 .t-sidebar { position: sticky; top: calc(var(--header-h) + 20px); display: grid; gap: 16px; }
 .side-card { background: #fff; border: 1px solid var(--line-3); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--sh-sm); }
 .side-card.brand { background: var(--dark); border-color: transparent; }
-.side-card.brand h3 { color: #fff; }
+.side-card.brand h2, .side-card.brand h3 { color: #fff; }
 .side-card.brand p { color: rgba(255,255,255,0.75); font-size: 0.88rem; margin: 10px 0 18px; }
-.side-card h3 { font-size: 1.04rem; margin-bottom: 8px; }
+.side-card h2, .side-card h3 { font-size: 1.04rem; margin-bottom: 8px; }
 .side-links { display: grid; gap: 2px; margin-top: 10px; }
 .side-links a {
   display: flex; justify-content: space-between; align-items: center;
@@ -1129,7 +1129,7 @@ a.lock-ui:hover i { color: var(--brand); }
 .cc-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
 .cc-meta { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--ink-4); }
 .cc-cat { font-weight: 700; color: var(--pine); }
-.col-card h3 { font-size: 1.06rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.col-card h2, .col-card h3 { font-size: 1.06rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
 .cc-ex { font-size: 0.86rem; line-height: 1.6; color: var(--ink-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cc-by { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-3); font-size: 0.76rem; color: var(--ink-4); }
 @media (max-width: 1024px) { .col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1168,6 +1168,22 @@ a.lock-ui:hover i { color: var(--brand); }
 .cms-body h1 { font-size: 1.55rem; margin: 44px 0 14px; }
 .cms-body h3 { font-size: 1.15rem; margin: 32px 0 10px; }
 .cms-body h4 { font-size: 1.02rem; margin: 24px 0 8px; }
+/* 제목 단계 정리(normalizeBodyHeadings) — 태그 단계만 올리고 모양은 원고의 원래 단계 그대로 */
+.cms-body .cms-as-h3, .cms-body .cms-as-h4, .cms-body .cms-as-h5, .cms-body .cms-as-h6 { padding-bottom: 0; border-bottom: 0; position: static; }
+.cms-body .cms-as-h3::after, .cms-body .cms-as-h4::after, .cms-body .cms-as-h5::after, .cms-body .cms-as-h6::after { content: none; }
+.cms-body .cms-as-h3 { font-size: 1.15rem; margin: 32px 0 10px; }
+.cms-body .cms-as-h4 { font-size: 1.02rem; margin: 24px 0 8px; }
+.cms-body .cms-as-h5, .cms-body .cms-as-h6 { margin: 0; color: inherit; font-weight: bold; letter-spacing: inherit; line-height: inherit; text-wrap: inherit; word-break: inherit; overflow-wrap: inherit; }
+.cms-body .cms-as-h5 { font-size: 0.83em; }
+.cms-body .cms-as-h6 { font-size: 0.67em; }
+/* 글자 없는 제목 태그 자리(div) — 원래 제목 태그와 같은 높이·여백 */
+.cms-body .cms-hx2, .cms-body .cms-hx3, .cms-body .cms-hx4 { color: var(--ink); font-weight: 750; letter-spacing: -0.03em; line-height: 1.22; text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; }
+.cms-body .cms-hx2 { font-size: 1.4rem; margin: 40px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); position: relative; }
+.cms-body .cms-hx2::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 48px; height: 2px; background: var(--pine); }
+.cms-body .cms-hx3 { font-size: 1.15rem; margin: 32px 0 10px; }
+.cms-body .cms-hx4 { font-size: 1.02rem; margin: 24px 0 8px; }
+.cms-body .cms-hx5 { font-size: 0.83em; font-weight: bold; }
+.cms-body .cms-hx6 { font-size: 0.67em; font-weight: bold; }
 .cms-body p { margin-bottom: 14px; }
 .cms-body img { max-width: 100%; height: auto; border-radius: var(--radius); margin: 18px 0; display: block; }
 .cms-body ul, .cms-body ol { margin: 14px 0 14px 22px; color: var(--ink-2); line-height: 1.9; }
@@ -1189,7 +1205,8 @@ a.lock-ui:hover i { color: var(--brand); }
 .notice-row.is-pinned { background: #F4F8FE; }
 .nr-badge { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg-2); color: var(--ink-3); white-space: nowrap; }
 .is-pinned .nr-badge { background: var(--brand); color: #fff; }
-.nr-title { flex: 1; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 목록에서는 h2.nr-title — 제목 태그 기본값(크기·자간·줄높이·줄바꿈)을 부모 것으로 되돌려 span 일 때와 같은 모양 */
+.nr-title { flex: 1; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; letter-spacing: inherit; line-height: inherit; text-wrap: inherit; word-break: inherit; overflow-wrap: inherit; }
 .nr-date { flex-shrink: 0; font-size: 0.84rem; color: var(--ink-3); }
 @media (max-width: 640px) {
   .notice-row { padding: 15px 16px; gap: 10px; }

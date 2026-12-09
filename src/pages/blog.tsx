@@ -42,7 +42,7 @@ function columnCardHtml(c: ColumnCard, i: number): string {
               <span class="cc-img"><img src="${escHtml(c.img)}" alt="" width="720" height="480" ${i < 3 ? '' : 'loading="lazy"'} decoding="async" /></span>
               <span class="cc-body">
                 <span class="cc-meta"><span class="cc-cat">${escHtml(c.category || '칼럼')}</span><time datetime="${escHtml(c.date)}">${fmtDate(c.date)}</time></span>
-                <h3>${escHtml(c.title)}</h3>
+                <h2>${escHtml(c.title)}</h2>
                 <span class="cc-ex">${escHtml(ex)}</span>
                 <span class="cc-by">${CLINIC.shortName}</span>
               </span>

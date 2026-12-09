@@ -82,6 +82,26 @@ export function demoteBodyH1(html: string): string {
   return String(html || '').replace(/<(\/?)h1(\b[^>]*)>/gi, '<$1h2$2>')
 }
 
+/** 본문 원고의 제목 태그 정리 (2026-12-09 구조 점검) — 문구·모양은 그대로, 태그만 맞춘다
+ *  1) 글자 없는 제목 태그(<h3><br></h3> 등) → 같은 자리·같은 높이의 div (.cms-hx{원래 단계})
+ *  2) 페이지 H1 바로 아래가 h3·h4 로 시작하거나 중간에 단계를 건너뛰면 h2 부터 차례로 다시 매긴다.
+ *     바뀐 제목에는 .cms-as-h{원래 단계} 를 붙여 원래 모양을 유지한다 (style.css "CMS 본문" 참고) */
+export function normalizeBodyHeadings(html: string): string {
+  const stack: number[] = []
+  return String(html || '').replace(/<h([1-6])(\b[^>]*)>([\s\S]*?)<\/h\1>/gi, (m, lv: string, attrs: string, inner: string) => {
+    const L = Number(lv)
+    const addClass = (a: string, cls: string) =>
+      /\sclass\s*=\s*"/i.test(a) ? a.replace(/(\sclass\s*=\s*")/i, `$1${cls} `) : /\sclass\s*=\s*'/i.test(a) ? a.replace(/(\sclass\s*=\s*')/i, `$1${cls} `) : `${a} class="${cls}"`
+    const text = inner.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|&#xa0;|[\s\u00a0\u200b\ufeff]/gi, '')
+    if (!text) return `<div${addClass(attrs, `cms-hx cms-hx${L}`)}>${inner}</div>`
+    while (stack.length && stack[stack.length - 1] >= L) stack.pop()
+    const N = stack.length + 2
+    stack.push(L)
+    if (N === L) return m
+    return `<h${N}${addClass(attrs, `cms-as-h${L}`)}>${inner}</h${N}>`
+  })
+}
+
 export function enhanceContentImages(html: string, title: string): string {
   let n = 0
   return String(html || '').replace(/<img\b([^>]*)>/gi, (_m, attrs: string) => {
@@ -181,7 +201,7 @@ export function NoticeListPage(posts: DbPost[]) {
                     (p) => `
                 <a href="/notice/${esc(p.slug)}" class="notice-row${p.pinned ? ' is-pinned' : ''}">
                   <span class="nr-badge">${p.pinned ? '<i class="fa-solid fa-thumbtack"></i> 고정' : '공지'}</span>
-                  <span class="nr-title">${esc(p.title)}</span>
+                  <h2 class="nr-title">${esc(p.title)}</h2>
                   <span class="nr-date">${fmtDate(p.published_at || p.created_at)}</span>
                 </a>`
                   )
@@ -212,7 +232,7 @@ export function NoticeDetailPage(post: DbPost, others: DbPost[]) {
 
     <section class="pad">
       <div class="container" style="max-width:860px">
-        <div class="post-body cms-body reveal">${raw(demoteBodyH1(post.content_html))}</div>
+        <div class="post-body cms-body reveal">${raw(normalizeBodyHeadings(demoteBodyH1(post.content_html)))}</div>
         <div style="margin-top:48px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <a href="/notice" class="btn btn-ghost"><i class="fa-solid fa-list"></i> 목록으로</a>
           <a href="/reservation" class="btn btn-primary">예약 문의 <i class="fa-solid fa-arrow-right"></i></a>
@@ -249,7 +269,7 @@ export function DbColumnDetailPage(post: DbPost, others: DbPost[], relatedCases:
   const doctor = DOCTORS[0]
   const clinic = isClinicPublishedDbPost(post) // 원장 작성 근거 없음 → 병원 발행 표시
   const summary = answerSummary(post.excerpt, post.content_html)
-  const body = enhanceContentImages(demoteBodyH1(post.content_html), post.title)
+  const body = enhanceContentImages(normalizeBodyHeadings(demoteBodyH1(post.content_html)), post.title)
   const updated = String(post.updated_at || post.published_at || post.created_at || '').slice(0, 10)
   const txSlug = txSlugOfCategory(post.category)
   return html`
@@ -280,7 +300,7 @@ export function DbColumnDetailPage(post: DbPost, others: DbPost[], relatedCases:
 
             <aside class="t-sidebar">
               <div class="side-card brand">
-                <h3 class="h4">상담 예약</h3>
+                <h2 class="h4">상담 예약</h2>
                 <p>칼럼 내용에 대해 더 궁금한 점이 있으신가요? 정확한 진단을 통해 안내드립니다.</p>
                 <a href="/reservation" class="btn btn-white" style="width:100%" data-cta="article-end"><i class="fa-solid fa-calendar-check"></i> 예약 문의</a>
                 <a href="tel:${CLINIC.phoneRaw}" class="btn" style="width:100%;margin-top:10px;background:rgba(255,255,255,0.12);color:#fff" data-cta="article-end"><i class="fa-solid fa-phone"></i> ${CLINIC.phone}</a>
@@ -288,7 +308,7 @@ export function DbColumnDetailPage(post: DbPost, others: DbPost[], relatedCases:
               ${txSlugOfCategory(post.category)
                 ? html`
                 <div class="side-card">
-                  <h3 class="h4">관련 진료</h3>
+                  <h2 class="h4">관련 진료</h2>
                   <div class="side-links">
                     <a href="/treatments/${txSlugOfCategory(post.category)}"><i class="fa-solid fa-tooth"></i> ${esc(post.category)} 진료 안내 <i class="fa-solid fa-arrow-right" style="margin-left:auto"></i></a>
                     ${raw(relatedCases.map((cs) => `<a href="/cases/${cs.id}"><i class="fa-solid fa-images"></i> ${esc(cs.title)} <i class="fa-solid fa-arrow-right" style="margin-left:auto"></i></a>`).join(''))}
@@ -299,7 +319,7 @@ export function DbColumnDetailPage(post: DbPost, others: DbPost[], relatedCases:
               ${others.length
                 ? html`
                 <div class="side-card">
-                  <h3 class="h4">${txSlug ? '관련 칼럼' : '다른 칼럼'}</h3>
+                  <h2 class="h4">${txSlug ? '관련 칼럼' : '다른 칼럼'}</h2>
                   <div class="side-links">
                     ${raw(others.map((o) => `<a href="/blog/${esc(o.slug)}">${esc(o.title)} <i class="fa-solid fa-arrow-right"></i></a>`).join(''))}
                   </div>
