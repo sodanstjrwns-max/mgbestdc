@@ -18,6 +18,7 @@ import { BLOG_POSTS, BLOG_CATEGORIES, getPost, catByName } from './data/blog'
 import { CONTENT_DATES, latestDate } from './data/content-dates'
 import { isClinicPublishedDbPost, isClinicPublishedStaticPost } from './data/authorship'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './google-hide'
+import { installGoogleSitemap } from './google-sitemap'
 import { NoticeListPage, NoticeDetailPage, DbColumnDetailPage, DbCasesPage, DbCaseDetailPage, dbBlogPostingSchema, noticeSchema, txSlugOfCategory, kstIso, type DbPost, type DbCase } from './pages/cms'
 import { AdminShell, AdminPostList, AdminPostEditor, AdminCases, AdminReservations, AdminFees, AdminPopups, type DbPopup } from './pages/admin'
 import { loadHomePopups, homePopup } from './popup'
@@ -36,6 +37,9 @@ type Bindings = {
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+// 구글용 사이트맵 정리 (2026-12-09) — 구글 크롤러에는 가린 주소를 뺀 사이트맵, /sitemap-cleanup.xml 은 서치 콘솔 제출용. 설명은 google-sitemap.ts
+installGoogleSitemap(app, { isCrawler: isGoogleCrawler, isHidden: isGoogleHiddenPath, hiddenSince: '2026-11-10' })
 
 // 구글 전용 검색 제외 (2026-11-10) — 맨 바깥 미들웨어. 구글 크롤러 + 대상 경로 + 200 HTML 일 때만
 // 응답 헤더 X-Robots-Tag: googlebot: noindex. 그 밖의 요청(네이버·일반 방문자)은 아무것도 바꾸지 않는다.
